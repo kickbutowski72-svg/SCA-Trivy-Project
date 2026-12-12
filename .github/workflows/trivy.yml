@@ -1,0 +1,19 @@
+name: "SCA Security Gate (Trivy)"
+on: [push, pull_request]
+
+jobs:
+  trivy-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          exit-code: '1'          # ← ЭТО И ЕСТЬ SECURITY GATE (пайплайн упадет при уязвимостях)
+          severity: 'CRITICAL,HIGH' # Ищем только критичные и высокие уязвимости
+          ignore-unfixed: true    # Игнорируем те, для которых еще нет патча
